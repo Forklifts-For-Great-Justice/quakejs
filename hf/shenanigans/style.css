@@ -269,18 +269,18 @@ body > img#viewport-frame {
 @media (prefers-reduced-motion: reduce) {
   #viewport.hf-distortion-water-css {
     animation: none;
-    filter: hue-rotate(8deg) saturate(1.25) contrast(1.1);
-    transform: none;
+    filter: blur(4px) brightness(0.72) hue-rotate(32deg) saturate(1.8) contrast(1.65);
+    transform: scale(1.04) skewX(1.2deg);
   }
 
   #viewport.hf-distortion-vertical-css {
     animation: none;
-    filter: saturate(0.85) contrast(1.25);
-    transform: none;
+    filter: blur(2px) brightness(0.75) grayscale(0.65) contrast(1.9);
+    transform: scale(1.035) skewX(-1deg);
   }
 
   .hf-distortion-overlay-vertical {
     animation: none;
-    opacity: 0.35;
+    opacity: 0.9;
   }
 }
