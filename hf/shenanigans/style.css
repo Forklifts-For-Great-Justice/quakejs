@@ -179,4 +179,108 @@ body > img#viewport-frame {
 .horizontal-mirror {
   transform: scaleX(-1);
 }
-u
+
+#viewport.hf-distortion-water-svg {
+  filter: url(#hf-water-wiggle-filter);
+}
+
+#viewport.hf-distortion-vertical-svg {
+  filter: url(#hf-vertical-line-noise-filter);
+}
+
+@keyframes hf-water-wiggle {
+  0%, 100% {
+    filter: hue-rotate(-22deg) saturate(1.55) contrast(1.18);
+    transform: scale(1.09) translate3d(-14px, 7px, 0) rotate(-0.4deg) skewX(-1.8deg);
+  }
+  25% {
+    filter: hue-rotate(18deg) saturate(1.8) contrast(1.3);
+    transform: scale(1.1) translate3d(18px, -11px, 0) rotate(0.55deg) skewX(2.4deg);
+  }
+  50% {
+    filter: hue-rotate(-14deg) saturate(1.65) contrast(1.22);
+    transform: scale(1.09) translate3d(8px, 13px, 0) rotate(-0.25deg) skewX(-1.4deg);
+  }
+  75% {
+    filter: hue-rotate(26deg) saturate(1.75) contrast(1.26);
+    transform: scale(1.1) translate3d(-20px, -8px, 0) rotate(0.35deg) skewX(2deg);
+  }
+}
+
+#viewport.hf-distortion-water-css {
+  animation: hf-water-wiggle 760ms ease-in-out infinite;
+  transform-origin: center;
+  will-change: filter, transform;
+}
+
+@keyframes hf-vertical-line-noise {
+  0%, 100% {
+    filter: hue-rotate(-32deg) saturate(1.75) contrast(1.45);
+    transform: scale(1.085) translate3d(-24px, 0, 0) skewX(-1.6deg);
+  }
+  25% {
+    filter: hue-rotate(24deg) saturate(1.45) contrast(1.7);
+    transform: scale(1.085) translate3d(19px, 0, 0) skewX(1.15deg);
+  }
+  50% {
+    filter: hue-rotate(-18deg) saturate(1.8) contrast(1.35);
+    transform: scale(1.085) translate3d(-11px, 0, 0) skewX(2.1deg);
+  }
+  75% {
+    filter: hue-rotate(38deg) saturate(1.55) contrast(1.6);
+    transform: scale(1.085) translate3d(28px, 0, 0) skewX(-1.25deg);
+  }
+}
+
+#viewport.hf-distortion-vertical-css {
+  animation: hf-vertical-line-noise 820ms steps(1, end) infinite;
+  transform-origin: center;
+  will-change: filter, transform;
+}
+
+.hf-distortion-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@keyframes hf-vertical-overlay-drift {
+  from { background-position: 0 0; }
+  to { background-position: 61px 0; }
+}
+
+.hf-distortion-overlay-vertical {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 255, 255, 0.38) 0,
+      rgba(0, 255, 255, 0.38) 2px,
+      rgba(255, 0, 80, 0.28) 3px,
+      rgba(255, 0, 80, 0.12) 5px,
+      transparent 7px,
+      transparent 17px
+    );
+  mix-blend-mode: screen;
+  opacity: 0.92;
+  animation: hf-vertical-overlay-drift 420ms steps(6, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #viewport.hf-distortion-water-css {
+    animation: none;
+    filter: hue-rotate(8deg) saturate(1.25) contrast(1.1);
+    transform: none;
+  }
+
+  #viewport.hf-distortion-vertical-css {
+    animation: none;
+    filter: saturate(0.85) contrast(1.25);
+    transform: none;
+  }
+
+  .hf-distortion-overlay-vertical {
+    animation: none;
+    opacity: 0.35;
+  }
+}

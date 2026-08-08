@@ -184,6 +184,7 @@ COPY tsconfig.json /opt/ioq3/
 
 RUN npm exec tsc
 COPY hf/shenanigans /opt/ioq3/html/hf/shenanigans
+COPY hf/distortion-demo.html /opt/ioq3/html/hf/distortion-demo.html
 
 #### Content to be served to clients over the web (assets, quake client, javascript shenanigans, etc)
 FROM nginx:1.31.3 AS hfq-web
@@ -241,4 +242,3 @@ COPY --from=hfq-quake-internal-assets /opt/ioq3/assets /opt/ioq3/assets
 WORKDIR /opt/ioq3
 
 RUN find /var/cache/apt -name '*.deb' -delete
-

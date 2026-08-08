@@ -33,8 +33,10 @@ import * as MirrorImage from "./mirror-image/index.js"
 import * as BowToMyFirewall from "./bow-to-my-firewall/index.js"
 import * as BSOD from "./bsod/index.js"
 import * as ConsoleTakeover from "./console-takeover/index.js"
+import * as Distortions from "./distortions/index.js"
 import * as Telefrag from "./telefrag/index.js"
 export * as Colorblind from "./colorblind/index.js"
+export { Distortions }
 export * as Visual from "./visual/index.js"
 
 BowToMyFirewall.Setup();
@@ -70,10 +72,18 @@ export function TeleporterMalfunction() {
   Telefrag.Begin();
 }
 
-export function Distort() {
-  const viewport = document.getElementById("viewport");
-  if (viewport !== null) {
-    viewport.style = "filter: url(#displacementFilter)";
-    setTimeout(() => { viewport.style = "" }, 10000);
-  }
+export function WaterWiggle(duration: number = 8000) {
+  Distortions.WaterWiggle(duration);
+}
+
+export function VerticalLineNoise(duration: number = 8000) {
+  Distortions.VerticalLineNoise(duration);
+}
+
+export function EndDistortion() {
+  Distortions.End();
+}
+
+export function Distort(duration: number = 8000) {
+  WaterWiggle(duration);
 }
