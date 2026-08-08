@@ -189,6 +189,9 @@ COPY hf/distortion-demo.html /opt/ioq3/html/hf/distortion-demo.html
 #### Content to be served to clients over the web (assets, quake client, javascript shenanigans, etc)
 FROM nginx:1.31.3 AS hfq-web
 
+COPY dev/nginx-shenanigan-cache-control.conf /etc/nginx/conf.d/10-shenanigan-cache-control.conf
+RUN nginx -t
+
 # Quake client code from ioq3 build
 COPY --from=hfq-ioq3-build /opt/ioq3/target/ioquake3.js /usr/share/nginx/html/ioquake3.js
 #COPY --from=hfq-ioq3-build /opt/ioq3/target/ioquake3.js.map /usr/share/nginx/html/ioquake3.js
