@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QuakeJS Distortion Harness</title>
+    <link rel="stylesheet" href="shenanigans/style.css">
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #050505;
+        color: #f5f5f5;
+        font-family: system-ui, sans-serif;
+      }
+
+      .controls {
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        z-index: 3;
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .controls button {
+        padding: 0.6rem 0.8rem;
+      }
+
+      #viewport-frame {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      #viewport {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+    <script type="module">
+      import {
+        End,
+        VerticalLineNoise,
+        WaterWiggle,
+      } from "/hf/shenanigans/distortions/index.js";
+
+      const canvas = document.getElementById("viewport");
+      const frame = document.getElementById("viewport-frame");
+      const context = canvas.getContext("2d");
+      const image = new Image();
+
+      function drawViewport() {
+        const pixelRatio = window.devicePixelRatio || 1;
+        const width = frame.clientWidth;
+        const height = frame.clientHeight;
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        const scale = Math.max(width / image.width, height / image.height);
+        const imageWidth = image.width * scale;
+        const imageHeight = image.height * scale;
+        context.drawImage(
+          image,
+          (width - imageWidth) / 2,
+          (height - imageHeight) / 2,
+          imageWidth,
+          imageHeight,
+        );
+      }
+
+      image.addEventListener("load", drawViewport);
+      image.src = "/hf/shenanigans/quake-test-background.jpg";
+      window.addEventListener("resize", drawViewport);
+
+      document.getElementById("water-wiggle").addEventListener("click", () => {
+        WaterWiggle(30000);
+      });
+      document.getElementById("vertical-noise").addEventListener("click", () => {
+        VerticalLineNoise(30000);
+      });
+      document.getElementById("end-distortion").addEventListener("click", End);
+    </script>
+  </head>
+  <body>
+    <div id="viewport-frame">
+      <canvas id="viewport"></canvas>
+    </div>
+    <div class="controls">
+      <button id="water-wiggle" type="button">Water wiggle</button>
+      <button id="vertical-noise" type="button">Vertical line noise</button>
+      <button id="end-distortion" type="button">End distortion</button>
+    </div>
+  </body>
+</html>
