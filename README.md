@@ -64,3 +64,7 @@ using `rcon judge <target> js <code>` where _code_ is below:
 * `q3.Hack()` - hack the client. Temporarily disrupt human input and causing player demise.
 * `q3.Crash(duration)` - Windows BSOD for _duration_ milliseconds. Disables human inputs while active.
 * `q3.Visual.Blur(duration)` - Blurs the game screen for _duration_ milliseconds.
+
+Append `distortionRenderer=css` to the game URL to force the compositor-safe
+CSS renderer for distortion effects. Automatic browser selection remains the
+default when this parameter is absent.

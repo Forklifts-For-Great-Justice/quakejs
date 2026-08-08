@@ -2,6 +2,8 @@ import { assert } from "chai";
 import {
   createDistortionController,
   DistortionEnvironment,
+  DistortionRenderer,
+  rendererOverrideFromSearch,
   selectRenderer,
 } from "./index.js";
 
@@ -103,12 +105,14 @@ class FakeRuntime {
   readonly timeouts = new Map<number, () => void>();
   userAgent = "Mozilla/5.0 Firefox/141.0";
   reducedMotion = false;
+  rendererOverride?: DistortionRenderer;
   private nextHandle = 1;
 
   environment(): DistortionEnvironment {
     return {
       document: this.document as unknown as Document,
       userAgent: this.userAgent,
+      rendererOverride: this.rendererOverride,
       prefersReducedMotion: () => this.reducedMotion,
       requestAnimationFrame: (callback) => {
         const handle = this.nextHandle++;
@@ -176,9 +180,29 @@ describe("distortion renderer selection", () => {
   it("uses CSS when reduced motion is requested", () => {
     assert.equal(selectRenderer("Mozilla/5.0 Firefox/141.0", true), "css");
   });
+
+  it("only accepts the safe CSS query override", () => {
+    assert.equal(rendererOverrideFromSearch("?distortionRenderer=css"), "css");
+    assert.isUndefined(rendererOverrideFromSearch("?distortionRenderer=svg"));
+    assert.isUndefined(rendererOverrideFromSearch("?distortionRenderer=CSS"));
+    assert.isUndefined(rendererOverrideFromSearch("?name=player"));
+  });
 });
 
 describe("distortion lifecycle", () => {
+  it("can force the CSS renderer without changing automatic browser detection", () => {
+    const runtime = new FakeRuntime();
+    runtime.rendererOverride = "css";
+    const canvas = runtime.append("viewport");
+    const controller = createDistortionController(runtime.environment());
+
+    controller.Begin("water");
+    runtime.flushAnimationFrames();
+
+    assert.isTrue(canvas.classList.contains("hf-distortion-water-css"));
+    assert.isNull(runtime.document.getElementById("hf-distortion-definitions"));
+  });
+
   it("injects the SVG filters before applying the canvas class on the next frame", () => {
     const runtime = new FakeRuntime();
     const canvas = runtime.append("viewport");

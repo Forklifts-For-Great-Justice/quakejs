@@ -16,6 +16,7 @@ const CANVAS_CLASSES = [
 export interface DistortionEnvironment {
   readonly document: Document;
   readonly userAgent: string;
+  readonly rendererOverride?: DistortionRenderer;
   prefersReducedMotion(): boolean;
   requestAnimationFrame(callback: FrameRequestCallback): number;
   cancelAnimationFrame(handle: number): void;
@@ -49,6 +50,12 @@ export function selectRenderer(
   prefersReducedMotion: boolean = false,
 ): DistortionRenderer {
   return prefersReducedMotion || isAppleWebKit(userAgent) ? "css" : "svg";
+}
+
+export function rendererOverrideFromSearch(search: string): DistortionRenderer | undefined {
+  return new URLSearchParams(search).get("distortionRenderer") === "css"
+    ? "css"
+    : undefined;
 }
 
 function appendSvgElement<K extends keyof SVGElementTagNameMap>(
@@ -158,6 +165,7 @@ function browserEnvironment(): DistortionEnvironment | undefined {
   return {
     document,
     userAgent: navigator.userAgent,
+    rendererOverride: rendererOverrideFromSearch(window.location.search),
     prefersReducedMotion: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     requestAnimationFrame: (callback) => window.requestAnimationFrame(callback),
     cancelAnimationFrame: (handle) => window.cancelAnimationFrame(handle),
@@ -200,7 +208,8 @@ export function createDistortionController(environment: DistortionEnvironment): 
     }
     const canvas = canvasElement as HTMLElement;
 
-    const renderer = selectRenderer(environment.userAgent, environment.prefersReducedMotion());
+    const renderer = environment.rendererOverride
+      ?? selectRenderer(environment.userAgent, environment.prefersReducedMotion());
     const definitions = renderer === "svg"
       ? injectDefinitions(environment.document)
       : undefined;
