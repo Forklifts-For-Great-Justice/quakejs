@@ -146,23 +146,31 @@ class FakeRuntime {
 }
 
 describe("distortion renderer selection", () => {
-  it("uses SVG for Firefox and desktop Chromium", () => {
-    assert.equal(selectRenderer("Mozilla/5.0 Firefox/141.0"), "svg");
-    assert.equal(
-      selectRenderer("Mozilla/5.0 AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36"),
-      "svg",
-    );
+  it("uses SVG for Gecko and desktop Blink browsers", () => {
+    const userAgents = [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:141.0) Gecko/20100101 Firefox/141.0",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36 OPR/121.0.0.0",
+      "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36",
+    ];
+
+    userAgents.forEach((userAgent) => assert.equal(selectRenderer(userAgent), "svg"));
   });
 
-  it("uses CSS for Safari and browsers on iOS", () => {
-    assert.equal(
-      selectRenderer("Mozilla/5.0 Macintosh AppleWebKit/605.1.15 Version/18.6 Safari/605.1.15"),
-      "css",
-    );
-    assert.equal(
-      selectRenderer("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 CriOS/140.0 Mobile/15E148 Safari/604.1"),
-      "css",
-    );
+  it("uses CSS for Safari, Apple WebKit shells, and iOS browsers", () => {
+    const userAgents = [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/15.6 Safari/605.1.15",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.6 Safari/605.1.15",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1",
+      "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 CriOS/140.0 Mobile/15E148 Safari/604.1",
+      "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 FxiOS/141.0 Mobile/15E148 Safari/605.1.15",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 CriOS/140.0 Mobile/15E148 Safari/604.1",
+    ];
+
+    userAgents.forEach((userAgent) => assert.equal(selectRenderer(userAgent), "css"));
   });
 
   it("uses CSS when reduced motion is requested", () => {

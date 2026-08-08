@@ -37,8 +37,11 @@ function isAppleWebKit(userAgent: string): boolean {
     return false;
   }
 
-  return /iPhone|iPad|iPod/i.test(userAgent)
-    || (/Safari/i.test(userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(userAgent));
+  if (/iPhone|iPad|iPod|Macintosh.*Mobile|CriOS|FxiOS|EdgiOS|OPiOS/i.test(userAgent)) {
+    return true;
+  }
+
+  return !/Chrome|Chromium|Edg|OPR|Android/i.test(userAgent);
 }
 
 export function selectRenderer(
